@@ -1,0 +1,37 @@
+{
+  "name": "@raouf-b-dev/agent-kit",
+  "version": "0.1.0",
+  "description": "Shared agent tooling for repos: a quiet command runner, check:agent output helpers, and versioned skill packs with three-way sync.",
+  "license": "MIT",
+  "author": "Abderaouf Bouzerara",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raouf-b-dev/agent-kit.git"
+  },
+  "type": "module",
+  "bin": {
+    "agent-run": "bin/agent-run.mjs",
+    "agent-kit": "bin/agent-kit.mjs"
+  },
+  "exports": {
+    "./output": "./src/output.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:agent": "node scripts/check-agent.mjs",
+    "verify": "npm test && npm run check:skills"
+  }
+}

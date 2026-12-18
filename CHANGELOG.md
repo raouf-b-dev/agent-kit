@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-18
+
+### Added
+
+- `agent-run`: quiet command runner. One line on a pass; on a failure, the output from the first error line, capped at 120 lines.
+- `@raouf-b-dev/agent-kit/output`: `runQuiet`, `failureExcerpt`, `listRepoChanges`, `parseNameList`, `combineChanges`, `quoteArg` and `finish` for a repo's own `check:agent` script.
+- `agent-kit sync`: copies the packs named in `.agents/agent-kit.json` into `.agents/skills/` with three-way rules and records them in `.agents/agent-kit.lock.json`. `--dry-run` prints the plan only.
+- `agent-kit eject <skill>`: makes a kit skill the repo's own.
+- `agent-kit doctor`: checks the config, the lock, the `check:agent` script, the `## Verify` section of `AGENTS.md` and the installed files.
+- An empty `core` pack.
+- CI: unit tests, skill frontmatter, relative links and plain ASCII on Linux and Windows.
