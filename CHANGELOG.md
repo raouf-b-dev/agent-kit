@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+### Added
+
+- `nestjs` pack: `add-module`, `write-repository`, `architecture-boundary-guard` and `write-tests` for NestJS APIs laid out as hexagonal bounded contexts. Each skill holds the shared method and sends the agent to the repo's `AGENTS.md` and docs for paths, persistence, test tooling and rules. A repo keeps its specific parts in its own skills under other names, or ejects a kit skill.
+
 ## [0.1.1] - 2026-12-18
 
 ### Fixed
