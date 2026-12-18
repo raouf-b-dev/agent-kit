@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Fixed
+
+- `failureExcerpt` (and so `agent-run`) also starts at ESLint error rows (`12:5  error  ...`), Prettier `[warn]` lines and the heavy X failure marker, instead of falling back to the last 80 lines of a lint run.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

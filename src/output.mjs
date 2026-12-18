@@ -1,7 +1,16 @@
 import { spawnSync } from 'node:child_process';
 
-const FAIL_LINE =
-  /FAIL |^FAIL|AssertionError|error TS\d+|Error:|not ok|ELIFECYCLE|SyntaxError|TypeError|ReferenceError|Expected:|Received:/i;
+// Also ESLint rows (`12:5  error  ...`), Prettier `[warn]` lines and the heavy X
+// (\u2716) that ESLint and other tools print on failure. Source stays ASCII.
+const FAIL_LINE = new RegExp(
+  [
+    'FAIL |^FAIL|AssertionError|error TS\\d+|Error:|not ok|ELIFECYCLE|SyntaxError|TypeError|ReferenceError|Expected:|Received:',
+    '^\\s*\\d+:\\d+\\s+error\\b',
+    '\\[warn\\]|Code style issues',
+    '\\u2716',
+  ].join('|'),
+  'i',
+);
 
 /**
  * The part of a failed command's output worth reading: from the first line

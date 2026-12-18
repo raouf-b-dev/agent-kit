@@ -14,13 +14,13 @@ No runtime dependencies. Node 24 or later.
 Pin a tag as a dev dependency:
 
 ```sh
-npm install --save-dev github:raouf-b-dev/agent-kit#v0.1.0
+npm install --save-dev github:raouf-b-dev/agent-kit#v0.1.1
 ```
 
 A repo without Node can take skills only:
 
 ```sh
-npx github:raouf-b-dev/agent-kit#v0.1.0 sync
+npx github:raouf-b-dev/agent-kit#v0.1.1 sync
 ```
 
 ## Quiet runner

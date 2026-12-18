@@ -13,6 +13,20 @@ test('failureExcerpt starts at the first error line', () => {
   assert.equal(failureExcerpt(text), 'Error: boom\n  at x');
 });
 
+test('failureExcerpt starts at an ESLint error row, not at the noise before it', () => {
+  const text = `${'noise\n'.repeat(100)}src/a.ts\n  12:5  error  'x' is never used  no-unused-vars\n\n\u2716 1 problem\n`;
+  assert.equal(failureExcerpt(text), "12:5  error  'x' is never used  no-unused-vars\n\n\u2716 1 problem");
+});
+
+test('failureExcerpt starts at a Prettier [warn] line', () => {
+  const text = 'Checking formatting...\n[warn] src/a.ts\n[warn] Code style issues found in the above file.\n';
+  assert.equal(failureExcerpt(text), '[warn] src/a.ts\n[warn] Code style issues found in the above file.');
+});
+
+test('failureExcerpt starts at a heavy X failure marker', () => {
+  assert.equal(failureExcerpt('ok\nok\n\u2716 2 tests failed\nmore\n'), '\u2716 2 tests failed\nmore');
+});
+
 test('failureExcerpt caps at max lines and says how many were cut', () => {
   const text = ['FAIL a', ...Array.from({ length: 10 }, (_, i) => `line ${i}`)].join('\n');
   assert.equal(failureExcerpt(text, 3), 'FAIL a\nline 0\nline 1\n... 8 more lines');
