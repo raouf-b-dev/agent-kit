@@ -1,6 +1,6 @@
 {
   "name": "@raouf-b-dev/agent-kit",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Shared agent tooling for repos: a quiet command runner, check:agent output helpers, and versioned skill packs with three-way sync.",
   "license": "MIT",
   "author": "Abderaouf Bouzerara",

@@ -14,13 +14,13 @@ No runtime dependencies. Node 24 or later.
 Pin a tag as a dev dependency:
 
 ```sh
-npm install --save-dev github:raouf-b-dev/agent-kit#v0.1.1
+npm install --save-dev github:raouf-b-dev/agent-kit#v0.2.0
 ```
 
 A repo without Node can take skills only:
 
 ```sh
-npx github:raouf-b-dev/agent-kit#v0.1.1 sync
+npx github:raouf-b-dev/agent-kit#v0.2.0 sync
 ```
 
 ## Quiet runner
@@ -123,7 +123,8 @@ Edited files are listed, not failed. A pass is one line.
 
 | Pack | Contents |
 | :--- | :--- |
-| `core` | Skills for every repo. Empty in v0.1.0 |
+| `core` | Skills for every repo. Empty so far |
+| `nestjs` | `add-module`, `write-repository`, `architecture-boundary-guard`, `write-tests` for NestJS APIs in a hexagonal layout. Each holds the shared method and sends the agent to the repo's `AGENTS.md` for paths and rules |
 
 `npx agent-kit packs` lists the packs of the installed version. A skill moves into a pack only when two repos carry the same skill; repo-specific facts never move.
 
