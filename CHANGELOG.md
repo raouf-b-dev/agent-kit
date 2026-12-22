@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the install commands work on npm 12, which refuses git dependencies by default. It also lists the steps to move to another tag.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
