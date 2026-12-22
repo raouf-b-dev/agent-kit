@@ -11,16 +11,30 @@ No runtime dependencies. Node 24 or later.
 
 ## Install
 
-Pin a tag as a dev dependency:
+npm 12 refuses git dependencies by default. Allow the repo's own direct ones in its `.npmrc`:
+
+```ini
+allow-git=root
+```
+
+Then pin a tag as a dev dependency:
 
 ```sh
 npm install --save-dev github:raouf-b-dev/agent-kit#v0.2.0
 ```
 
+To move to another tag, remove the old pin first. npm 12 refuses to replace it in place:
+
+```sh
+npm uninstall @raouf-b-dev/agent-kit
+npm install --save-dev github:raouf-b-dev/agent-kit#vX.Y.Z
+npx agent-kit sync
+```
+
 A repo without Node can take skills only:
 
 ```sh
-npx github:raouf-b-dev/agent-kit#v0.2.0 sync
+npx --allow-git=root github:raouf-b-dev/agent-kit#v0.2.0 sync
 ```
 
 ## Quiet runner
