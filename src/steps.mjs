@@ -8,8 +8,9 @@ import { failureExcerpt } from './output.mjs';
 const FAILURE_LINES = 120;
 
 /**
- * Run steps (`{ label, command, env }`) side by side, at most `jobs` at a time, in
- * list order. Every step runs, also after a failure. Put the slowest first.
+ * Run steps (`{ label, command, env, lane }`) side by side, at most `jobs` at a
+ * time, in list order. Two steps with the same `lane` never run together. Every
+ * step runs, also after a failure. Put the slowest first.
  *
  * A step that passes is recorded for the exact files it ran on. With `reuse`,
  * a step already recorded for the same files is not run again.
@@ -18,15 +19,21 @@ export async function runSteps(steps, { cwd = process.cwd(), jobs = 2, reuse = f
   const before = filesId(cwd);
   const passed = reuse && before ? readPasses(cwd, before) : [];
   const results = new Array(steps.length);
-  let next = 0;
+  const waiting = steps.map((_, index) => index);
+  const busy = new Set();
   const worker = async () => {
-    while (next < steps.length) {
-      const index = next++;
-      const { label, command, env = {} } = steps[index];
+    for (;;) {
+      // Nothing free: the worker on the busy lane takes what is left of it.
+      const at = waiting.findIndex((index) => !busy.has(steps[index].lane));
+      if (at < 0) return;
+      const [index] = waiting.splice(at, 1);
+      const { label, command, env = {}, lane } = steps[index];
+      if (lane) busy.add(lane);
       const key = passKey(steps[index]);
       results[index] = passed.includes(key)
         ? { label, key, ok: true, text: '', ms: 0, reused: true }
         : { label, key, ...(await runStep(command, cwd, env)), reused: false };
+      busy.delete(lane);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, steps.length)) }, worker));

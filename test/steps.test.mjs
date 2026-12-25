@@ -140,6 +140,13 @@ test('one job runs one step at a time', async () => {
   assert.deepEqual(results.map(({ ok }) => ok), [false, true]);
 });
 
+test('steps in the same lane never run together, and all of them run', async () => {
+  const lane = meetingSteps(200).map((step) => ({ ...step, lane: 'tests' }));
+  const other = { label: 'other', command: `${NODE} -e ""` };
+  const results = await runSteps([...lane, other], { cwd: repo(), jobs: 3 });
+  assert.deepEqual(results.map(({ label, ok }) => [label, ok]), [['a', false], ['b', true], ['other', true]]);
+});
+
 test('a pass is one line with the time of each step', () => {
   const report = stepReport('check', '2 file(s)', [
     { label: 'lint', ok: true, text: 'noise', ms: 5200, reused: false },

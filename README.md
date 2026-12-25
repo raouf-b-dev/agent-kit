@@ -76,7 +76,7 @@ agent-check: ok in 35 s (12 file(s) since origin/epic/one; unit tests 35 s, type
 | `failureExcerpt(text, max = 120)` | The part of a failure worth reading (see Quiet runner) |
 | `listRepoChanges(cwd, baseNames)` | Changed files: worktree, staged, untracked, plus this branch since its base |
 | `findBase(cwd, baseNames)` | The branch this one was cut from. Candidates are the first plain name that exists and every branch matching a name with `*`, never the current branch. The one with the fewest commits to HEAD wins; on a tie, the plain name |
-| `runSteps(steps, { cwd, jobs = 2, reuse = false })` | Runs `{ label, command, env }` steps side by side (`env` is optional and adds variables for that step), `jobs` at a time, in list order. Every step runs, also after a failure. Put the slowest first |
+| `runSteps(steps, { cwd, jobs = 2, reuse = false })` | Runs `{ label, command, env, lane }` steps side by side, `jobs` at a time, in list order. Every step runs, also after a failure. Put the slowest first. `env` adds variables for one step. Two steps with the same `lane` never run together: use it for test runs that each fill the CPU |
 | `stepReport(name, scope, results, ms)` | Returns `{ code, lines }`: one line on a pass; on a failure, one error block for each failed step |
 | `parseNameList(text)`, `combineChanges(...lists)`, `quoteArg(file)` | Path list helpers |
 | `finish(code, lines)` | Prints lines (stdout on 0, stderr otherwise) and exits |
