@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- `@raouf-b-dev/agent-kit/steps`: `runSteps` runs the steps of a `check:agent` script side by side and keeps going after a failure, and `stepReport` turns the results into one line on a pass, or one error block for each failed step.
+- `runSteps` records what passed for the exact files it ran on. With `reuse: true`, for a pre-commit hook, a step that already passed on the same files is not run again.
+- `listRepoChanges` accepts a base with `*`, such as `origin/epic/*`, and compares with the branch the current one was cut from. A child of an epic branch no longer counts the whole epic as its own change.
+- `lean-reading` skill in the `core` pack: how to work in a repo without filling the context.
+
+### Fixed
+
+- `failureExcerpt` (and so `agent-run`) starts at the test runner's list of failures when there is one. Errors logged by passing tests no longer push the real failure out of the excerpt. Colour codes are dropped.
+
 ### Fixed
 
 - README: the install commands work on npm 12, which refuses git dependencies by default. It also lists the steps to move to another tag.

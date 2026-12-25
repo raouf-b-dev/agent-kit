@@ -20,7 +20,7 @@ allow-git=root
 Then pin a tag as a dev dependency:
 
 ```sh
-npm install --save-dev github:raouf-b-dev/agent-kit#v0.2.0
+npm install --save-dev github:raouf-b-dev/agent-kit#v0.3.0
 ```
 
 To move to another tag, remove the old pin first. npm 12 refuses to replace it in place:
@@ -34,7 +34,7 @@ npx agent-kit sync
 A repo without Node can take skills only:
 
 ```sh
-npx --allow-git=root github:raouf-b-dev/agent-kit#v0.2.0 sync
+npx --allow-git=root github:raouf-b-dev/agent-kit#v0.3.0 sync
 ```
 
 ## Quiet runner
@@ -43,28 +43,47 @@ npx --allow-git=root github:raouf-b-dev/agent-kit#v0.2.0 sync
 npx agent-run -- npx vitest run src/foo.spec.ts --reporter=minimal
 ```
 
-A pass prints `ok: <command>`. A failure prints `fail: <command>` and the output from the first line that looks like an error, capped at 120 lines; with no such line, the last 80 lines. The exit code is the command's pass or fail (2 for a missing command).
+A pass prints `ok: <command>`. A failure prints `fail: <command>` and the output from the test runner's list of failures, or else from the first line that looks like an error, capped at 120 lines; with no such line, the last 80 lines. The exit code is the command's pass or fail (2 for a missing command).
 
 ## Output helpers
 
 A repo keeps its own `check:agent` script, because what runs for a diff differs by repo. The helpers do the shared part:
 
 ```js
-import { failureExcerpt, finish, listRepoChanges, runQuiet } from '@raouf-b-dev/agent-kit/output';
+import { finish, listRepoChanges } from '@raouf-b-dev/agent-kit/output';
+import { runSteps, stepReport } from '@raouf-b-dev/agent-kit/steps';
 
-const scope = listRepoChanges(process.cwd(), ['origin/main', 'main']);
-const result = runQuiet('npm run typecheck');
-if (!result.ok) finish(1, ['agent-check: fail', failureExcerpt(result.text)]);
-finish(0, [`agent-check: ok (${scope.files.length} file(s))`]);
+const start = performance.now();
+const { files, base } = listRepoChanges(process.cwd(), ['origin/develop', 'develop', 'origin/epic/*']);
+const results = await runSteps([
+  { label: 'unit tests', command: 'npm test' },
+  { label: 'typecheck', command: 'npm run typecheck' },
+  { label: 'lint', command: 'npm run lint' },
+]);
+const report = stepReport('agent-check', `${files.length} file(s) since ${base}`, results, performance.now() - start);
+finish(report.code, report.lines);
+```
+
+A pass prints one line:
+
+```text
+agent-check: ok in 35 s (12 file(s) since origin/epic/one; unit tests 35 s, typecheck 6.1 s, lint 5.2 s)
 ```
 
 | Helper | What it does |
 | :--- | :--- |
 | `runQuiet(command, cwd)` | Runs a shell command; returns `{ ok, text }` with stdout and stderr kept, not printed |
 | `failureExcerpt(text, max = 120)` | The part of a failure worth reading (see Quiet runner) |
-| `listRepoChanges(cwd, baseNames)` | Changed files: worktree, staged, untracked, plus this branch since the first base that exists |
+| `listRepoChanges(cwd, baseNames)` | Changed files: worktree, staged, untracked, plus this branch since its base |
+| `findBase(cwd, baseNames)` | The branch this one was cut from. Candidates are the first plain name that exists and every branch matching a name with `*`, never the current branch. The one with the fewest commits to HEAD wins; on a tie, the plain name |
+| `runSteps(steps, { cwd, jobs = 2, reuse = false })` | Runs `{ label, command, env }` steps side by side (`env` is optional and adds variables for that step), `jobs` at a time, in list order. Every step runs, also after a failure. Put the slowest first |
+| `stepReport(name, scope, results, ms)` | Returns `{ code, lines }`: one line on a pass; on a failure, one error block for each failed step |
 | `parseNameList(text)`, `combineChanges(...lists)`, `quoteArg(file)` | Path list helpers |
 | `finish(code, lines)` | Prints lines (stdout on 0, stderr otherwise) and exits |
+
+### Passed steps in a hook
+
+`runSteps` records each step that passes, for the exact files it ran on. With `reuse: true`, a step recorded for the same files is not run again, so a pre-commit hook that repeats part of `check:agent` costs almost nothing right after it. Any edit, new file, other Node version or other install makes the step run again; so does another command. Files git ignores do not count, apart from the installed packages. Use `reuse` in the hook only, and let `check:agent` itself always run every step.
 
 ## Skills
 
@@ -137,10 +156,10 @@ Edited files are listed, not failed. A pass is one line.
 
 | Pack | Contents |
 | :--- | :--- |
-| `core` | Skills for every repo. Empty so far |
+| `core` | Skills for every repo: `lean-reading`, how to work in a repo without filling the context |
 | `nestjs` | `add-module`, `write-repository`, `architecture-boundary-guard`, `write-tests` for NestJS APIs in a hexagonal layout. Each holds the shared method and sends the agent to the repo's `AGENTS.md` for paths and rules |
 
-`npx agent-kit packs` lists the packs of the installed version. A skill moves into a pack only when two repos carry the same skill; repo-specific facts never move.
+`npx agent-kit packs` lists the packs of the installed version. A skill moves into a pack when two repos carry the same skill, or into `core` when it is about how an agent works in any repo. Repo-specific facts never move.
 
 ## Versioning
 

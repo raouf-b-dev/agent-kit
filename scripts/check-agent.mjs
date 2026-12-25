@@ -5,16 +5,16 @@
  */
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { failureExcerpt, finish, runQuiet } from '../src/output.mjs';
+import { finish } from '../src/output.mjs';
+import { runSteps, stepReport } from '../src/steps.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const steps = [
-  ['tests', 'node --test "test/*.test.mjs"'],
-  ['skills', 'node scripts/check-skills.mjs'],
+  { label: 'tests', command: 'node --test "test/*.test.mjs"' },
+  { label: 'skills', command: 'node scripts/check-skills.mjs' },
 ];
 
-for (const [label, command] of steps) {
-  const result = runQuiet(command, root);
-  if (!result.ok) finish(1, ['agent-check: fail', `ran: ${label}`, '', `## ${label}`, failureExcerpt(result.text)]);
-}
-finish(0, [`agent-check: ok (ran: ${steps.map(([label]) => label).join(', ')})`]);
+const start = performance.now();
+const results = await runSteps(steps, { cwd: root });
+const report = stepReport('agent-check', 'whole repo', results, performance.now() - start);
+finish(report.code, report.lines);
