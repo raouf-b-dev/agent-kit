@@ -113,11 +113,31 @@ test('every step runs, also after a failure, and the report names each failure',
   assert.match(report.lines.join('\n'), /## third\nError: broke/);
 });
 
-test('steps run side by side up to the job limit', async () => {
-  const wait = { label: 'wait', command: `${NODE} -e "setTimeout(() => {}, 1500)"` };
-  const start = performance.now();
-  const results = await runSteps([wait, wait], { cwd: repo(), jobs: 2 });
-  assert.ok(performance.now() - start < results[0].ms + results[1].ms - 700);
+/** Two steps that each wait for the other to have started, so they pass only side by side. */
+function meetingSteps(waitMs) {
+  const dir = tempDir();
+  const script = join(dir, 'meet.mjs');
+  writeFileSync(
+    script,
+    `import { existsSync, writeFileSync } from 'node:fs';
+const [mine, other] = process.argv.slice(2).map((name) => ${JSON.stringify(dir)} + '/' + name);
+writeFileSync(mine, '');
+const end = Date.now() + ${waitMs};
+const look = () => (existsSync(other) ? process.exit(0) : Date.now() > end ? process.exit(1) : setTimeout(look, 20));
+look();
+`,
+  );
+  return [['a', 'b'], ['b', 'a']].map(([mine, other]) => ({ label: mine, command: `${NODE} ${JSON.stringify(script)} ${mine} ${other}` }));
+}
+
+test('two jobs run two steps side by side', async () => {
+  const results = await runSteps(meetingSteps(20_000), { cwd: repo(), jobs: 2 });
+  assert.deepEqual(results.map(({ ok }) => ok), [true, true]);
+});
+
+test('one job runs one step at a time', async () => {
+  const results = await runSteps(meetingSteps(200), { cwd: repo(), jobs: 1 });
+  assert.deepEqual(results.map(({ ok }) => ok), [false, true]);
 });
 
 test('a pass is one line with the time of each step', () => {
