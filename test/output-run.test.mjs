@@ -13,9 +13,9 @@ test('failureExcerpt starts at the first error line', () => {
   assert.equal(failureExcerpt(text), 'Error: boom\n  at x');
 });
 
-test('failureExcerpt starts at an ESLint error row, not at the noise before it', () => {
+test('failureExcerpt starts at the file of an ESLint error, not at the noise before it', () => {
   const text = `${'noise\n'.repeat(100)}src/a.ts\n  12:5  error  'x' is never used  no-unused-vars\n\n\u2716 1 problem\n`;
-  assert.equal(failureExcerpt(text), "12:5  error  'x' is never used  no-unused-vars\n\n\u2716 1 problem");
+  assert.equal(failureExcerpt(text), "src/a.ts\n  12:5  error  'x' is never used  no-unused-vars\n\n\u2716 1 problem");
 });
 
 test('failureExcerpt starts at a Prettier [warn] line', () => {
@@ -84,4 +84,10 @@ test('agent-run without a command prints usage and exits 2', () => {
   const result = agentRun();
   assert.equal(result.status, 2);
   assert.match(result.stderr, /usage: agent-run -- <command>/);
+});
+
+test('an ESLint excerpt names the file of its first error', () => {
+  const log = ['> lint', '', '/repo/ok.mjs', '  1:1  warning  meh  rule', '', '/repo/a.mjs', '  3:2  warning  meh  rule', '  4:5  error  bad  rule', ''].join('\n');
+  assert.equal(failureExcerpt(log).split('\n')[0], '/repo/a.mjs');
+  assert.match(failureExcerpt('4:5  error  bad  rule'), /^4:5/);
 });

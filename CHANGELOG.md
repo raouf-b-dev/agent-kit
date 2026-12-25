@@ -19,9 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `failureExcerpt` (and so `agent-run`) starts at the test runner's list of failures when there is one. Errors logged by passing tests no longer push the real failure out of the excerpt. Colour codes are dropped.
-
-### Fixed
-
+- `failureExcerpt` keeps the file name above the first ESLint error.
 - README: the install commands work on npm 12, which refuses git dependencies by default. It also lists the steps to move to another tag.
 
 ## [0.2.0] - 2026-12-18

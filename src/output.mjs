@@ -17,10 +17,14 @@ const FAIL_LINE = new RegExp(
   'i',
 );
 
+// ESLint prints the file once, above its rows (`12:5  error  ...`).
+const LINT_ROW = /^\s*\d+:\d+\s+(error|warning)\b/;
+
 /**
  * The part of a failed command's output worth reading: from the test runner's
  * list of failures, or else from the first line that looks like an error,
- * capped at `max` lines. Without such a line, the last 80 lines.
+ * capped at `max` lines. An ESLint error keeps the file name above it. Without
+ * an error line, the last 80 lines.
  */
 export function failureExcerpt(text, max = 120) {
   const lines = String(text || '')
@@ -28,7 +32,8 @@ export function failureExcerpt(text, max = 120) {
     .replace(ANSI, '')
     .split('\n');
   const heading = lines.findIndex((line) => FAIL_HEADING.test(line));
-  const start = heading >= 0 ? heading : lines.findIndex((line) => FAIL_LINE.test(line));
+  let start = heading >= 0 ? heading : lines.findIndex((line) => FAIL_LINE.test(line));
+  while (start > 0 && LINT_ROW.test(lines[start])) start -= 1;
   const slice = start >= 0 ? lines.slice(start) : lines.slice(-80);
   const body = slice.slice(0, max).join('\n').trim();
   const extra = slice.length > max ? `\n... ${slice.length - max} more lines` : '';
