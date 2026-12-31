@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+### Added
+
+- `@raouf-b-dev/agent-kit/checks`: one engine for `check:agent` and `verify`. A repo gives one list of steps, each fast or slow, and one table from paths to steps. `check:agent` runs the fast steps a change can break, `verify` the fast and the slow ones, and both print one line on a pass. `verify all`, `verify wave a,b`, `verify dry-run` and `--verbose` are built in.
+- `verify` does not repeat a step that `check:agent` passed on the same files.
+- No base branch, an empty diff or a file without a rule runs every step.
+- `vitestRelated` gives a slow Vitest suite a fast form for `check:agent`: only the tests of the changed files.
+- `runSteps` steps accept `needs` (steps that must pass first) and `reuse: false`. `runSteps` takes `onStart`, `onOutput` and `onEnd`.
+
+### Changed
+
+- `stepReport` lists steps that did not run because a needed step failed apart from the failed ones.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

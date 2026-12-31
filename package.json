@@ -1,6 +1,6 @@
 {
   "name": "@raouf-b-dev/agent-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared agent tooling for repos: a quiet command runner, check:agent output helpers, and versioned skill packs with three-way sync.",
   "license": "MIT",
   "author": "Abderaouf Bouzerara",
@@ -14,6 +14,7 @@
     "agent-kit": "bin/agent-kit.mjs"
   },
   "exports": {
+    "./checks": "./src/checks.mjs",
     "./output": "./src/output.mjs",
     "./steps": "./src/steps.mjs",
     "./package.json": "./package.json"

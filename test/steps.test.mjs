@@ -1,35 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { failureExcerpt, listRepoChanges } from '../src/output.mjs';
 import { filesId, runSteps, stepReport } from '../src/steps.mjs';
-import { read, tempDir, writeTree } from './helpers.mjs';
+import { commit, git, read, repo, tempDir, writeTree } from './helpers.mjs';
 
 const NODE = JSON.stringify(process.execPath);
-
-function git(cwd, ...args) {
-  const result = spawnSync(
-    'git',
-    ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=', ...args],
-    { cwd, encoding: 'utf8' },
-  );
-  assert.equal(result.status, 0, result.stderr);
-  return result.stdout.trim();
-}
-
-function repo(files = { 'a.txt': 'a\n' }) {
-  const root = writeTree(tempDir(), files);
-  git(root, 'init', '-q', '-b', 'develop');
-  commit(root, 'start');
-  return root;
-}
-
-function commit(root, message) {
-  git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', message);
-}
 
 function addCommit(root, file) {
   writeTree(root, { [file]: `${file}\n` });
@@ -223,4 +200,47 @@ test('filesId leaves the index and the object store as they were', () => {
   assert.deepEqual(state(), before);
   assert.equal(read(root, 'new.txt'), 'n\n');
   assert.equal(filesId(tempDir()), null);
+});
+
+test('a step that needs a failed one is not run, and the report names it apart', async () => {
+  const [bad, after, last] = [counted(1), counted(), counted()];
+  const steps = [
+    { ...bad.step, label: 'build' },
+    { ...after.step, label: 'e2e', needs: ['build'] },
+    { ...last.step, label: 'smoke', needs: ['e2e', 'not in this plan'] },
+  ];
+  const results = await runSteps(steps, { cwd: tempDir(), jobs: 3 });
+  assert.deepEqual([bad.runs(), after.runs(), last.runs()], [1, 0, 0]);
+  const { code, lines } = stepReport('verify', 'all', results, 0);
+  assert.equal(code, 1);
+  assert.match(lines.join('\n'), /failed: build; not run: e2e, smoke/);
+});
+
+test('a step waits for the one it needs, and later free steps go first', async () => {
+  const ended = [];
+  const step = (label, extra = {}) => ({ label, command: `${NODE} -e "setTimeout(() => {}, 100)"`, ...extra });
+  await runSteps([step('build', { lane: 'x' }), step('e2e', { lane: 'x', needs: ['build'] }), step('lint')], {
+    cwd: tempDir(),
+    jobs: 3,
+    onEnd: ({ label }) => ended.push(label),
+  });
+  assert.equal(ended.at(-1), 'e2e');
+  assert.equal(ended.length, 3);
+});
+
+test('a step with reuse false runs again on the same files', async () => {
+  const root = repo();
+  const { step, runs } = counted();
+  await runSteps([{ ...step, reuse: false }], { cwd: root, reuse: true });
+  await runSteps([{ ...step, reuse: false }], { cwd: root, reuse: true });
+  assert.equal(runs(), 2);
+});
+
+test('the output of a step is passed on while it runs', async () => {
+  let text = '';
+  const started = [];
+  const step = { label: 'talk', command: `${NODE} -e "console.log('hello')"` };
+  await runSteps([step], { cwd: tempDir(), onStart: ({ label }) => started.push(label), onOutput: (chunk) => (text += chunk) });
+  assert.deepEqual(started, ['talk']);
+  assert.match(text, /hello/);
 });
