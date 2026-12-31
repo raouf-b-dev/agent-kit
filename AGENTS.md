@@ -17,6 +17,7 @@ Shared agent tooling and skill packs, installed by other repos from a pinned tag
 | :--- | :--- |
 | `bin/agent-run.mjs` | Quiet runner |
 | `bin/agent-kit.mjs` | `sync`, `eject`, `doctor`, `packs` |
+| `src/checks.mjs` | The engine behind `check:agent` and `verify`, exported as `@raouf-b-dev/agent-kit/checks` |
 | `src/output.mjs` | Helpers exported as `@raouf-b-dev/agent-kit/output` |
 | `src/steps.mjs` | Parallel steps and their report, exported as `@raouf-b-dev/agent-kit/steps` |
 | `src/sync.mjs` | Three-way sync (`planSync` is pure; `applySync` writes) |
